@@ -1,0 +1,2587 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Wallet ဆိုင်သုံးဂဏန်းတွက်စက်</title>
+<style>
+  :root {
+    --primary: #1d4ed8;
+    --primary-dark: #1e40af;
+    --primary-soft: #eff6ff;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --success: #059669;
+    --success-soft: #ecfdf5;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --warning: #d97706;
+    --warning-soft: #fffbeb;
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Pyidaungsu", "Myanmar3", Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(24px);
+    background: rgba(15, 23, 42, 0.95);
+    color: #fff;
+    padding: 11px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 99999;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.22s ease;
+    max-width: 92%;
+    text-align: center;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.28);
+  }
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Lock Screen */
+  #lockScreen {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(155deg, #0f172a 0%, #172554 55%, #1d4ed8 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 9999;
+    overflow-y: auto;
+  }
+  .lock-card {
+    background: #fff;
+    width: 100%;
+    max-width: 390px;
+    border-radius: 20px;
+    padding: 24px 20px;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
+    text-align: center;
+  }
+  .lock-icon {
+    width: 72px;
+    height: 72px;
+    background: var(--primary-soft);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 12px;
+    border: 1px solid #dbeafe;
+  }
+  .lock-app-title {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .device-id-box {
+    background: #f8fafc;
+    border: 1.5px dashed #cbd5e1;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin: 14px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .device-id-text {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: 1px;
+  }
+  .copy-btn {
+    background: #e2e8f0;
+    border: none;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* Trial Section on Lock Screen */
+  .trial-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 14px 0 10px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .trial-divider::before,
+  .trial-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .btn-trial {
+    width: 100%;
+    padding: 12px;
+    background: var(--success-soft);
+    color: var(--success);
+    border: 1.5px solid #6ee7b7;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn-trial:active {
+    background: #d1fae5;
+  }
+  .trial-expired-box {
+    display: none;
+    background: var(--danger-soft);
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.45;
+    text-align: left;
+  }
+
+  /* Main App */
+  #mainApp {
+    display: none;
+    padding-bottom: 36px;
+  }
+
+  header {
+    background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+    color: #fff;
+    padding: 12px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 110;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+  }
+  .header-inner {
+    max-width: 540px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+  .header-app-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+    display: block;
+  }
+  .header-title-text {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.25;
+  }
+  .header-sub {
+    font-size: 11px;
+    color: #bfdbfe;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .trial-header-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(245, 158, 11, 0.22);
+    border: 1px solid rgba(252, 211, 77, 0.55);
+    color: #fef3c7;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .icon-btn {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #fff;
+    padding: 7px 10px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .icon-btn:active {
+    background: rgba(255, 255, 255, 0.28);
+  }
+
+  /* Top Navigation Tab Bar */
+  .top-tab-bar {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+    position: sticky;
+    top: 72px;
+    z-index: 100;
+  }
+  .top-tab-inner {
+    max-width: 540px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    padding: 6px 8px;
+  }
+  .top-tab-btn {
+    border: 1.5px solid transparent;
+    background: #f8fafc;
+    border-radius: 11px;
+    padding: 8px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.16s ease;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .top-tab-btn .tab-ico {
+    font-size: 15px;
+    line-height: 1;
+  }
+  .top-tab-btn.active {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    color: var(--primary);
+    box-shadow: 0 2px 8px rgba(29, 78, 216, 0.12);
+  }
+  .tab-view {
+    display: none;
+  }
+  .tab-view.active {
+    display: block;
+  }
+
+  .container {
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 12px;
+  }
+
+  /* Main Balance & Sub-Balance Strip */
+  .main-bal-card {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff;
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+  }
+  .main-bal-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .main-bal-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #bfdbfe;
+  }
+  .main-bal-value {
+    font-size: 22px;
+    font-weight: 900;
+    color: #ffffff;
+    margin-top: 2px;
+  }
+  .edit-bal-btn {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #fff;
+    border-radius: 9px;
+    padding: 6px 10px;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .sub-bal-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.2);
+  }
+  .sub-bal-box {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 7px 8px;
+  }
+  .sub-bal-lbl {
+    font-size: 10.5px;
+    color: #dbeafe;
+    font-weight: 700;
+  }
+  .sub-bal-num {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #38bdf8;
+    margin-top: 2px;
+  }
+  .flow-summary-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    margin-top: 8px;
+  }
+  .flow-box {
+    background: rgba(15, 23, 42, 0.35);
+    border-radius: 10px;
+    padding: 7px 8px;
+    text-align: center;
+  }
+  .flow-lbl {
+    font-size: 10.5px;
+    color: #cbd5e1;
+    font-weight: 700;
+  }
+  .flow-val {
+    font-size: 12.5px;
+    font-weight: 800;
+    margin-top: 2px;
+  }
+
+  /* Mode Segmented Control */
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    background: #e2e8f0;
+    padding: 4px;
+    border-radius: 14px;
+    margin-bottom: 12px;
+  }
+  .mode-btn {
+    padding: 11px 10px;
+    border: none;
+    background: transparent;
+    border-radius: 11px;
+    font-weight: 800;
+    font-size: 14px;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .mode-btn.active.out {
+    background: #fff;
+    color: var(--danger);
+    box-shadow: 0 2px 8px rgba(220, 38, 38, 0.14);
+  }
+  .mode-btn.active.in {
+    background: #fff;
+    color: var(--success);
+    box-shadow: 0 2px 8px rgba(5, 150, 105, 0.14);
+  }
+
+  /* Wallet Selection Control + Preview Badge */
+  .wallet-select-card {
+    background: var(--card);
+    border-radius: var(--radius-lg);
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .wallet-select-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 7px;
+    gap: 8px;
+  }
+  .add-wallet-mini-btn {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    padding: 4px 9px;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .add-wallet-mini-btn:active {
+    background: #dbeafe;
+  }
+  .wallet-select-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .wallet-preview-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 11px;
+    border-radius: var(--radius-md);
+    border: 1.5px solid #bfdbfe;
+    background: var(--primary-soft);
+    color: var(--primary);
+    min-height: 46px;
+    flex-shrink: 0;
+  }
+  .wallet-select-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+  .wallet-select-control {
+    width: 100%;
+    padding: 11px 38px 11px 13px;
+    min-height: 46px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-md);
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+    background: #f8fafc;
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  }
+  .wallet-select-control:focus {
+    border-color: var(--primary);
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+  }
+  .wallet-select-arrow {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 900;
+  }
+
+  .wallet-brand {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    line-height: 1.1;
+  }
+  .wallet-logo-svg {
+    display: inline-block;
+    flex-shrink: 0;
+    border-radius: 6px;
+  }
+  .wallet-label {
+    display: inline-block;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  input[type="number"],
+  input[type="text"],
+  input[type="date"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 12px 13px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-md);
+    font-size: 16px;
+    font-weight: 700;
+    outline: none;
+    background: #fff;
+    color: var(--text);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  input:focus,
+  textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1);
+  }
+
+  .amount-input-lg {
+    font-size: 20px !important;
+    padding: 13px 14px !important;
+    background: #f8fafc !important;
+  }
+
+  .quick-amounts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .chip {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+    cursor: pointer;
+  }
+  .chip:active {
+    background: #e2e8f0;
+  }
+
+  .radio-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .radio-group.two-col {
+    grid-template-columns: 1fr 1fr;
+  }
+  .radio-pill {
+    padding: 9px 6px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #475569;
+    cursor: pointer;
+    background: #fff;
+    transition: all 0.15s ease;
+  }
+  .radio-pill.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  #manualFeeBox {
+    display: none;
+    margin-top: 10px;
+    background: var(--warning-soft);
+    border: 1.5px solid #fcd34d;
+    border-radius: var(--radius-md);
+    padding: 10px;
+  }
+
+  /* Result Highlight Card */
+  .hero-result {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #fff;
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .hero-result-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .hero-result-label {
+    font-size: 12px;
+    color: #cbd5e1;
+    font-weight: 600;
+  }
+  .hero-result-val {
+    font-size: 22px;
+    font-weight: 800;
+    color: #38bdf8;
+  }
+  .hero-result-sub {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.16);
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #e2e8f0;
+  }
+
+  .result-meta {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+  }
+  .res-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    padding: 4px 0;
+  }
+  .res-row span {
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 13px;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 10px;
+    box-shadow: 0 4px 12px rgba(29, 78, 216, 0.22);
+  }
+  .btn-primary:active {
+    background: var(--primary-dark);
+  }
+  .btn-secondary {
+    width: 100%;
+    padding: 11px;
+    background: #f1f5f9;
+    color: var(--text);
+    border: 1px solid #cbd5e1;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+
+  /* Summary KPI Strip */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .sum-box {
+    padding: 10px 8px;
+    border-radius: 12px;
+    text-align: center;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+  }
+  .sum-box.out { background: var(--danger-soft); border-color: #fecaca; }
+  .sum-box.in { background: var(--success-soft); border-color: #a7f3d0; }
+  .sum-box.fee { background: var(--primary-soft); border-color: #bfdbfe; }
+  .sum-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .sum-val {
+    font-size: 14px;
+    font-weight: 800;
+    margin-top: 4px;
+  }
+
+  .toolbar-btns {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .mini-btn {
+    border: none;
+    padding: 7px 10px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* Log Cards / Table */
+  .log-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .log-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #fff;
+  }
+  .log-left {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  .log-top-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .log-time {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .log-right {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .log-amt {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .log-fee {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--warning);
+  }
+  .del-btn {
+    border: none;
+    background: #fef2f2;
+    color: var(--danger);
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .badge {
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .badge-out { background: #fee2e2; color: #b91c1c; }
+  .badge-in { background: #d1fae5; color: #047857; }
+
+  /* Modals */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.58);
+    z-index: 500;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .modal-content {
+    background: #fff;
+    width: 100%;
+    max-width: 460px;
+    border-radius: 18px;
+    padding: 18px 16px;
+    max-height: 88vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.28);
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .modal-close {
+    border: none;
+    background: #f1f5f9;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .setting-row {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .csv-file-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #f8fafc;
+    margin-bottom: 7px;
+    cursor: pointer;
+  }
+  .csv-file-item:active {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+  }
+
+  .wallet-stat-card {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .w-stat-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 6px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .w-stat-badge {
+    font-size: 11px;
+    background: #e2e8f0;
+    color: #334155;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .w-stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .w-stat-net {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed #cbd5e1;
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  /* Custom Wallet Manager Styles */
+  .color-swatch-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+  .color-swatch {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+  .color-swatch.active {
+    border-color: #0f172a;
+    transform: scale(1.12);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  }
+  .custom-wallet-chip-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .custom-wallet-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .bal-field {
+    margin-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+<input type="file" id="csvFileInput" accept=".csv,text/csv,*/*" style="display:none;" onchange="importCSV(event)">
+
+<!-- LOCK SCREEN -->
+<div id="lockScreen">
+  <div class="lock-card">
+    <div class="lock-icon" id="lockAppIcon"></div>
+    <h2 class="lock-app-title">Wallet ဆိုင်သုံးဂဏန်းတွက်စက်</h2>
+    <p id="lockSubPrompt" style="margin:0; font-size:12px; color:var(--muted);">အောက်ပါ Device ID ကို Admin ထံပေးပို့ပြီး Activation Key ထည့်သွင်းပါ။</p>
+
+    <div class="device-id-box">
+      <span class="device-id-text num" id="displayDeviceId">LOADING...</span>
+      <button type="button" class="copy-btn" onclick="copyDeviceId()">Copy</button>
+    </div>
+
+    <div style="text-align:left; margin-bottom:8px;">
+      <label class="label">Activation Key</label>
+      <input type="text" id="activationKeyInput" placeholder="XXXX-XXXX-XXXX" style="text-transform:uppercase; text-align:center; letter-spacing:1px;">
+    </div>
+    <p id="lockError" style="color:var(--danger); font-size:12px; font-weight:600; margin:6px 0; min-height:16px;"></p>
+    <button type="button" class="btn-primary" style="margin-top:4px;" onclick="activateApp()">သော့ဖွင့်မည် (Activate)</button>
+
+    <!-- 3-Day Free Trial Area -->
+    <div id="trialSection">
+      <div class="trial-divider">သို့မဟုတ်</div>
+      <button type="button" class="btn-trial" id="trialBtn" onclick="startFreeTrial()">🎁 အစမ်း ၃ ရက် အသုံးပြုမည် (3-Day Free Trial)</button>
+      <div id="trialExpiredNotice" class="trial-expired-box"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp">
+  <header>
+    <div class="header-inner">
+      <div class="header-brand">
+        <span id="headerAppIconWrap"></span>
+        <div>
+          <h1 class="header-title-text" id="headerAppTitle">Wallet ဆိုင်သုံးဂဏန်းတွက်စက်</h1>
+          <div class="header-sub">
+            <span>Cash Out / Cash In &amp; Daily Log</span>
+            <span id="headerTrialBadge" class="trial-header-pill num" style="display:none;" onclick="showDeviceInfo()"></span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="icon-btn" onclick="openSettings()">⚙️ %</button>
+        <button type="button" class="icon-btn" onclick="showDeviceInfo()">🔑 ID</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOP NAVIGATION TAB BAR -->
+  <nav class="top-tab-bar" aria-label="Main Tabs">
+    <div class="top-tab-inner">
+      <button type="button" class="top-tab-btn active" id="tabBtnCalc" onclick="switchTab('tabCalc')">
+        <span class="tab-ico">💸</span>
+        <span>ငွေသွင်း/ထုတ်</span>
+      </button>
+      <button type="button" class="top-tab-btn" id="tabBtnLogs" onclick="switchTab('tabLogs')">
+        <span class="tab-ico">📋</span>
+        <span>နေ့စဉ်မှတ်တမ်း</span>
+      </button>
+      <button type="button" class="top-tab-btn" id="tabBtnWallet" onclick="switchTab('tabWallet')">
+        <span class="tab-ico">📊</span>
+        <span>Wallet</span>
+      </button>
+      <button type="button" class="top-tab-btn" id="tabBtnBackup" onclick="switchTab('tabBackup')">
+        <span class="tab-ico">🔄</span>
+        <span>Export/Import</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <!-- TAB 1: ငွေသွင်း/ထုတ် -->
+    <div id="tabCalc" class="tab-view active">
+      <!-- Main Balance & Sub-Balances Card -->
+      <div class="main-bal-card num">
+        <div class="main-bal-top">
+          <div>
+            <div class="main-bal-title">🏦 Main Balance (လက်ရှိ ပင်မလက်ကျန်)</div>
+            <div class="main-bal-value" id="mainBalanceDisplay">0 ကျပ်</div>
+          </div>
+          <button type="button" class="edit-bal-btn" onclick="openBalancesModal()">✏️ လက်ကျန်ပြင်မည်</button>
+        </div>
+
+        <div class="sub-bal-grid">
+          <div class="sub-bal-box">
+            <div class="sub-bal-lbl">🔵 KPay</div>
+            <div class="sub-bal-num" id="subKpayDisplay">0</div>
+          </div>
+          <div class="sub-bal-box">
+            <div class="sub-bal-lbl">🟡 Wave</div>
+            <div class="sub-bal-num" id="subWaveDisplay">0</div>
+          </div>
+          <div class="sub-bal-box">
+            <div class="sub-bal-lbl">💵 အပြင်ငွေ</div>
+            <div class="sub-bal-num" id="subOutsideCashDisplay">0</div>
+          </div>
+        </div>
+
+        <div class="flow-summary-strip">
+          <div class="flow-box">
+            <div class="flow-lbl">📥 အဝင်စုစုပေါင်း</div>
+            <div class="flow-val" style="color:#34d399;" id="flowInTotal">0</div>
+          </div>
+          <div class="flow-box">
+            <div class="flow-lbl">📤 အထွက်စုစုပေါင်း</div>
+            <div class="flow-val" style="color:#f87171;" id="flowOutTotal">0</div>
+          </div>
+          <div class="flow-box">
+            <div class="flow-lbl">➕ အဝင်/အထွက် ပေါင်းရလဒ်</div>
+            <div class="flow-val" style="color:#38bdf8;" id="flowCombinedSum">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode Tabs -->
+      <div class="mode-tabs">
+        <button type="button" class="mode-btn active out" id="btnModeOut" onclick="setMode('OUT')">💸 ငွေထုတ် (Cash Out)</button>
+        <button type="button" class="mode-btn in" id="btnModeIn" onclick="setMode('IN')">💰 ငွေသွင်း (Cash In)</button>
+      </div>
+
+      <!-- Wallet Selection Dropdown + Live Logo Badge + Custom Add Button -->
+      <div class="wallet-select-card">
+        <div class="wallet-select-header">
+          <label class="label" for="walletSelect" style="margin:0;">Wallet အမျိုးအစား ရွေးချယ်ရန်</label>
+          <button type="button" class="add-wallet-mini-btn" onclick="openCustomWalletModal()">➕ စိတ်ကြိုက် Pay ထပ်ထည့်မည်</button>
+        </div>
+        <div class="wallet-select-row">
+          <div class="wallet-preview-badge" id="selectedWalletBadge"></div>
+          <div class="wallet-select-wrap">
+            <select id="walletSelect" class="wallet-select-control" onchange="selectWallet(this.value)" aria-label="Wallet Selection"></select>
+            <span class="wallet-select-arrow" aria-hidden="true">▼</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Amount & Fee Card -->
+      <div class="card">
+        <label class="label" id="amountLabel">လာထုတ်သည့် ငွေပမာဏ (ကျပ်)</label>
+        <input type="number" id="amountInput" class="amount-input-lg num" placeholder="0" oninput="calculate()">
+
+        <div class="quick-amounts">
+          <span class="chip num" onclick="addAmount(10000)">+၁၀,၀၀၀</span>
+          <span class="chip num" onclick="addAmount(50000)">+၅၀,၀၀၀</span>
+          <span class="chip num" onclick="addAmount(100000)">+၁၀၀,၀၀၀</span>
+          <span class="chip num" onclick="addAmount(300000)">+၃၀၀,၀၀၀</span>
+          <span class="chip" onclick="setAmount(0)" style="color:var(--danger);">ရှင်းမည်</span>
+        </div>
+
+        <div style="margin-top:14px;">
+          <label class="label">ဝန်ဆောင်ခ တွက်ချက်ပုံ</label>
+          <div class="radio-group">
+            <div class="radio-pill active" id="rateOfficial" onclick="setRateType('OFFICIAL')">တရားဝင်နှုန်း</div>
+            <div class="radio-pill num" id="rateCustom" onclick="setRateType('CUSTOM')">ဆိုင် (<span id="currentCustomPct">0</span>%)</div>
+            <div class="radio-pill" id="rateManual" onclick="setRateType('MANUAL')">စိတ်ကြိုက် (ကျပ်)</div>
+          </div>
+
+          <div id="manualFeeBox">
+            <label class="label" style="color:#92400e;">စိတ်ကြိုက် ဝန်ဆောင်ခ (ကျပ်)</label>
+            <input type="number" id="manualFeeInput" class="num" placeholder="ဥပမာ - 1500" oninput="calculate()" style="background:#fff; border-color:#f59e0b;">
+            <div class="quick-amounts">
+              <span class="chip num" onclick="setManualFee(500)">၅၀၀</span>
+              <span class="chip num" onclick="setManualFee(1000)">၁,၀၀၀</span>
+              <span class="chip num" onclick="setManualFee(1500)">၁,၅၀၀</span>
+              <span class="chip num" onclick="setManualFee(2000)">၂,၀၀၀</span>
+              <span class="chip num" onclick="setManualFee(3000)">၃,၀၀၀</span>
+              <span class="chip" onclick="setManualFee(0)" style="color:var(--danger);">ရှင်း</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;" id="deductOptionBox">
+          <label class="label">ဝန်ဆောင်ခ ဖြတ်တောက်ပုံ</label>
+          <div class="radio-group two-col">
+            <div class="radio-pill active" id="optExtra" onclick="setFeeMode('EXTRA')">ဝန်ဆောင်ခ အပိုယူမည်</div>
+            <div class="radio-pill" id="optDeduct" onclick="setFeeMode('DEDUCT')">ငွေထဲမှ ခုနှိမ်မည်</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result Card -->
+      <div class="card">
+        <div class="hero-result">
+          <div class="hero-result-top">
+            <span class="hero-result-label" id="resTotalLabel">ဖောက်သည် လွှဲပေးရမည့် စုစုပေါင်း</span>
+            <span class="hero-result-val num" id="resTotal">0 ကျပ်</span>
+          </div>
+          <div class="hero-result-sub">
+            <span id="resCashLabel">ဆိုင်မှ ထုတ်ပေးရမည့် ငွေသား</span>
+            <strong class="num" id="resCash">0 ကျပ်</strong>
+          </div>
+        </div>
+
+        <div class="result-meta">
+          <div class="res-row">
+            <span>မူလငွေပမာဏ</span>
+            <strong class="num" id="resBase">0 ကျပ်</strong>
+          </div>
+          <div class="res-row">
+            <span>ဝန်ဆောင်ခ</span>
+            <strong class="num" id="resFee" style="color:var(--warning);">0 ကျပ်</strong>
+          </div>
+          <div class="res-row">
+            <span>သိမ်းပြီးနောက် Main Balance</span>
+            <strong class="num" id="resProjectedMainBal" style="color:var(--primary);">0 ကျပ်</strong>
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary" onclick="saveTransaction()">➕ မှတ်တမ်းထဲ သိမ်းမည်</button>
+      </div>
+    </div>
+
+    <!-- TAB 2: နေ့စဉ်မှတ်တမ်း & Delete -->
+    <div id="tabLogs" class="tab-view">
+      <div class="card">
+        <div class="section-head">
+          <strong style="font-size:15px;">📋 နေ့စဉ် မှတ်တမ်း</strong>
+          <div class="toolbar-btns">
+            <button type="button" class="mini-btn" style="background:#fef2f2; color:#b91c1c;" onclick="openClearLogsModal()">🗑️ အားလုံးဖျက်မည်</button>
+          </div>
+        </div>
+
+        <div class="summary-grid">
+          <div class="sum-box out">
+            <div class="sum-title">ငွေထုတ် စုစုပေါင်း</div>
+            <div class="sum-val num" id="sumOut" style="color:var(--danger);">0</div>
+          </div>
+          <div class="sum-box in">
+            <div class="sum-title">ငွေသွင်း စုစုပေါင်း</div>
+            <div class="sum-val num" id="sumIn" style="color:var(--success);">0</div>
+          </div>
+          <div class="sum-box fee">
+            <div class="sum-title">ဝန်ဆောင်ခ ရငွေ</div>
+            <div class="sum-val num" id="sumFee" style="color:var(--primary);">0</div>
+          </div>
+        </div>
+
+        <div class="log-list" id="logListBody">
+          <div style="text-align:center; color:#94a3b8; padding:14px 0; font-size:13px;">မှတ်တမ်း မရှိသေးပါ</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: Wallet ပေါင်းရလဒ် -->
+    <div id="tabWallet" class="tab-view">
+      <div class="card">
+        <div class="section-head">
+          <strong style="font-size:15px;">📊 Wallet တစ်ခုချင်းစီ ပေါင်းရလဒ်</strong>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center; margin-bottom:12px; background:#f8fafc; padding:8px; border-radius:10px; border:1px solid var(--border);">
+          <input type="date" id="summaryDateFilter" onchange="renderWalletSummaryModal()" style="padding:7px 9px; font-size:13px; flex:1;">
+          <button type="button" class="chip" onclick="setSummaryToday()">ယနေ့</button>
+          <button type="button" class="chip" onclick="setSummaryAll()">အားလုံး</button>
+        </div>
+        <div id="walletSummaryList"></div>
+        <p style="font-size:11px; color:var(--muted); margin:8px 0 0;">
+          * <strong>အကောင့် အတိုး/အလျော့</strong> = (ငွေထုတ်ထားသဖြင့် အကောင့်ထဲဝင်ငွေ) − (ငွေသွင်းပေးသဖြင့် အကောင့်မှထွက်ငွေ)
+        </p>
+      </div>
+    </div>
+
+    <!-- TAB 4: Export / Import -->
+    <div id="tabBackup" class="tab-view">
+      <div class="card">
+        <div class="section-head">
+          <strong style="font-size:15px;">📥 CSV ဖိုင် ထုတ်ယူရန် (Export)</strong>
+        </div>
+        <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">
+          သိမ်းဆည်းထားသော နေ့စဉ်မှတ်တမ်းအားလုံးကို CSV ဖိုင်အဖြစ် ဖုန်းထဲသို့ သိမ်းဆည်းထုတ်ယူနိုင်ပါသည်။
+        </p>
+        <button type="button" class="btn-primary" style="margin-top:0; background:var(--success);" onclick="exportCSV()">📥 CSV ဖိုင် Export ထုတ်မည်</button>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <strong style="font-size:15px;">📤 CSV မှတ်တမ်း ထည့်သွင်းရန် (Import)</strong>
+        </div>
+
+        <div id="downloadCsvListBox" style="display:none; margin-bottom:10px;">
+          <label class="label" style="color:#0369a1;">Download ဖိုဒါထဲရှိ .csv ဖိုင်များ (နှိပ်၍ ဖတ်ပါ)</label>
+          <div id="downloadCsvList"></div>
+        </div>
+
+        <button type="button" class="btn-secondary" style="margin-top:0; background:#e0f2fe; color:#0369a1; border-color:#bae6fd;" onclick="triggerCSVImport()">📁 ဖိုင်ရွေးမည် (File Picker)</button>
+        <p style="font-size:12px; color:var(--muted); margin:10px 0 6px;">သို့မဟုတ် CSV စာသားကို အောက်တွင် Paste ထည့်နိုင်ပါသည်-</p>
+        <textarea id="csvPasteTextarea" rows="4" placeholder="2026-11-20,10:30 AM,KBZPay,ငွေထုတ် (Cash Out),100000,1300" style="font-size:12px; font-family:monospace;"></textarea>
+        <button type="button" class="btn-primary" onclick="parsePastedCSV()">စာသားကို ဖတ်မည်</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN BALANCE & SUB-BALANCES EDIT MODAL -->
+<div id="balancesModal" class="modal-overlay" onclick="if(event.target===this) closeBalancesModal()">
+  <div class="modal-content">
+    <div class="modal-head">
+      <h3 style="margin:0; font-size:15px;">🏦 Main Balance &amp; လက်ကျန်များ ပြင်ရန်</h3>
+      <button type="button" class="modal-close" onclick="closeBalancesModal()">✕</button>
+    </div>
+
+    <div class="bal-field">
+      <label class="label" style="color:var(--primary);">🏦 Main Balance (ပင်မလက်ကျန်)</label>
+      <input type="number" id="inputMainBalance" class="num" placeholder="0">
+    </div>
+
+    <div class="bal-field">
+      <label class="label">🔵 KPay ငွေ လက်ကျန်</label>
+      <input type="number" id="inputKpayBalance" class="num" placeholder="0">
+    </div>
+
+    <div class="bal-field">
+      <label class="label">🟡 Wave ငွေ လက်ကျန်</label>
+      <input type="number" id="inputWaveBalance" class="num" placeholder="0">
+    </div>
+
+    <div class="bal-field">
+      <label class="label">💵 အပြင်မှာထားသော ငွေသား (Cash)</label>
+      <input type="number" id="inputOutsideCashBalance" class="num" placeholder="0">
+    </div>
+
+    <button type="button" class="btn-primary" style="margin-top:4px;" onclick="saveBalancesFromModal()">✅ လက်ကျန်များ သိမ်းဆည်းမည်</button>
+  </div>
+</div>
+
+<!-- CUSTOM WALLET ADD / MANAGE MODAL -->
+<div id="customWalletModal" class="modal-overlay" onclick="if(event.target===this) closeCustomWalletModal()">
+  <div class="modal-content">
+    <div class="modal-head">
+      <h3 style="margin:0; font-size:15px;">➕ စိတ်ကြိုက် Wallet / Pay ထပ်ထည့်ရန်</h3>
+      <button type="button" class="modal-close" onclick="closeCustomWalletModal()">✕</button>
+    </div>
+
+    <div style="margin-bottom:10px;">
+      <label class="label">Pay / Bank အမည်</label>
+      <input type="text" id="newWalletNameInput" placeholder="ဥပမာ - A Bank Pay / KBank / TrueMoney">
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+      <div>
+        <label class="label">ငွေထုတ် (%)</label>
+        <input type="number" step="0.1" id="newWalletOutPct" value="1.5" class="num">
+      </div>
+      <div>
+        <label class="label">ငွေသွင်း (%)</label>
+        <input type="number" step="0.1" id="newWalletInPct" value="0" class="num">
+      </div>
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <label class="label">အရောင် ရွေးချယ်ရန်</label>
+      <div class="color-swatch-row" id="walletColorSwatches"></div>
+    </div>
+
+    <button type="button" class="btn-primary" style="margin-top:0;" onclick="addNewCustomWallet()">✅ Wallet အသစ် ထည့်မည်</button>
+
+    <div id="customWalletListSection" style="margin-top:16px; border-top:1px solid var(--border); padding-top:12px;">
+      <label class="label">မိမိထပ်ထည့်ထားသော Pay များ</label>
+      <div id="customWalletListContainer" class="custom-wallet-chip-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CLEAR LOGS CONFIRM MODAL -->
+<div id="clearLogsModal" class="modal-overlay" onclick="if(event.target===this) closeClearLogsModal()">
+  <div class="modal-content">
+    <div class="modal-head">
+      <h3 style="margin:0; font-size:15px; color:var(--danger);">🗑️ မှတ်တမ်းအားလုံး ဖျက်ရန်</h3>
+      <button type="button" class="modal-close" onclick="closeClearLogsModal()">✕</button>
+    </div>
+    <p style="font-size:13px; color:#334155; line-height:1.5; margin:8px 0 14px;">
+      နေ့စဉ် မှတ်တမ်းအားလုံးကို အပြီးတိုင် ဖျက်ပစ်မည်လား?
+    </p>
+    <button type="button" class="btn-primary" style="margin-top:0; background:var(--danger);" onclick="confirmClearLogs()">ဟုတ်ကဲ့၊ အားလုံးဖျက်မည်</button>
+    <button type="button" class="btn-secondary" onclick="closeClearLogsModal()">မလုပ်တော့ပါ</button>
+  </div>
+</div>
+
+<!-- DEVICE INFO & ACTIVATION MODAL -->
+<div id="deviceInfoModal" class="modal-overlay" onclick="if(event.target===this) closeDeviceInfoModal()">
+  <div class="modal-content">
+    <div class="modal-head">
+      <h3 style="margin:0; font-size:15px;">🔑 Device Information</h3>
+      <button type="button" class="modal-close" onclick="closeDeviceInfoModal()">✕</button>
+    </div>
+    <div class="device-id-box">
+      <span class="device-id-text num" id="modalDeviceIdText">LOADING...</span>
+      <button type="button" class="copy-btn" onclick="copyDeviceId()">Copy</button>
+    </div>
+    <p id="modalLicenseStatusText" style="font-size:12px; color:var(--success); font-weight:700; margin:6px 0 12px;">
+      Status: Activated (One Device License)
+    </p>
+
+    <!-- Direct Activation Box for Trial Users -->
+    <div id="modalTrialActivateBox" style="display:none; background:#fffbeb; border:1px solid #fcd34d; border-radius:12px; padding:12px; margin-bottom:10px;">
+      <label class="label" style="color:#92400e;">Activation Key ထည့်သွင်းပြီး အမြဲတမ်းဖွင့်ရန်</label>
+      <input type="text" id="modalActivationKeyInput" placeholder="XXXX-XXXX-XXXX" style="text-transform:uppercase; text-align:center; letter-spacing:1px; margin-bottom:8px;">
+      <button type="button" class="btn-primary" style="margin-top:0;" onclick="activateFromModal()">Activation Key အတည်ပြုမည်</button>
+    </div>
+
+    <button type="button" class="btn-secondary" style="margin-top:0;" onclick="closeDeviceInfoModal()">ပိတ်မည်</button>
+  </div>
+</div>
+
+<!-- CSV IMPORT CONFIRM MODAL -->
+<div id="csvImportModal" class="modal-overlay" onclick="if(event.target===this) closeCSVImportModal()">
+  <div class="modal-content">
+    <div class="modal-head">
+      <h3 style="margin:0; font-size:15px;">📤 CSV မှတ်တမ်း အတည်ပြုရန်</h3>
+      <button type="button" class="modal-close" onclick="closeCSVImportModal()">✕</button>
+    </div>
+    <p id="csvImportSummaryText" style="font-size:13px; color:#334155; line-height:1.5; margin:8px 0 14px;"></p>
+    <button type="button" class="btn-primary" style="margin-top:0; background:var(--success);" onclick="confirmCSVImport('MERGE')">လက်ရှိမှတ်တမ်းများနှင့် ပေါင်းထည့်မည်</button>
+    <button type="button" class="btn-secondary" style="background:#fef2f2; color:#b91c1c; border-color:#fecaca;" onclick="confirmCSVImport('REPLACE')">လက်ရှိမှတ်တမ်းများကို ဖျက်ပြီး အစားထိုးမည်</button>
+    <button type="button" class="btn-secondary" onclick="closeCSVImportModal()">မလုပ်တော့ပါ</button>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div id="settingsModal" class="modal-overlay" onclick="if(event.target===this) closeSettings()">
+  <div class="modal-content">
+    <div class="modal-head">
+      <h3 style="margin:0; font-size:15px;">⚙️ ဆိုင်၏ (%) နှုန်းထား သတ်မှတ်ရန်</h3>
+      <button type="button" class="modal-close" onclick="closeSettings()">✕</button>
+    </div>
+    <p style="font-size:12px; color:var(--muted); margin-top:0;">Wallet တစ်ခုချင်းစီအတွက် ငွေထုတ် (%) နှင့် ငွေသွင်း (%) သတ်မှတ်ပါ။</p>
+    <div class="setting-row" style="font-weight:700; font-size:12px; color:#475569;">
+      <div>Wallet</div>
+      <div>ငွေထုတ် (%)</div>
+      <div>ငွေသွင်း (%)</div>
+    </div>
+    <div id="settingsList"></div>
+    <button type="button" class="btn-primary" onclick="saveSettings()">သိမ်းဆည်းမည်</button>
+  </div>
+</div>
+
+<script>
+const APP_TITLE_TEXT = "Wallet ဆိုင်သုံးဂဏန်းတွက်စက်";
+const SECRET_SALT = "MM_WALLET_SHOP_2026_PRO";
+const TRIAL_DURATION_MS = 3 * 24 * 60 * 60 * 1000; // 3 Days in milliseconds (72 hours)
+const memoryStorage = {};
+let toastTimer = null;
+let trialTicker = null;
+
+function safeGetItem(key) {
+  try { return localStorage.getItem(key); } catch (e) { return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null; }
+}
+function safeSetItem(key, val) {
+  try { localStorage.setItem(key, val); } catch (e) {}
+  memoryStorage[key] = val;
+}
+function showToast(message) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = message;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.classList.remove("show"); }, 2600);
+}
+
+/* =========================================================
+   DEVICE ID, LICENSE & 3-DAY DEVICE-BOUND TRIAL SYSTEM
+   ========================================================= */
+function getRawDeviceId() {
+  if (typeof AndroidDevice !== "undefined" && AndroidDevice && typeof AndroidDevice.getDeviceId === "function") {
+    try {
+      const aid = AndroidDevice.getDeviceId();
+      if (aid && String(aid).trim() !== "") return String(aid).trim().toUpperCase();
+    } catch (e) {}
+  }
+  let fallbackId = safeGetItem("fallback_hw_id");
+  if (!fallbackId) {
+    fallbackId = "WEB-" + Math.random().toString(36).substring(2, 10).toUpperCase();
+    safeSetItem("fallback_hw_id", fallbackId);
+  }
+  return fallbackId;
+}
+
+function formatDeviceCode(rawId) {
+  let hash1 = 0x811c9dc5, hash2 = 0x1b873593;
+  const str = String(rawId) + "_DEV";
+  for (let i = 0; i < str.length; i++) {
+    const ch = str.charCodeAt(i);
+    hash1 ^= ch; hash1 = Math.imul(hash1, 0x01000193);
+    hash2 ^= ch; hash2 = Math.imul(hash2, 0x85ebca6b);
+  }
+  const part1 = (hash1 >>> 0).toString(16).toUpperCase().padStart(8, '0').slice(0, 4);
+  const part2 = (hash2 >>> 0).toString(16).toUpperCase().padStart(8, '0').slice(0, 4);
+  return `${part1}-${part2}`;
+}
+
+function generateExpectedKey(deviceCode) {
+  const cleanCode = String(deviceCode).trim().toUpperCase();
+  const payload = `${cleanCode}::${SECRET_SALT}`;
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < payload.length; i++) {
+    const ch = payload.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  const hex1 = (h1 >>> 0).toString(16).toUpperCase().padStart(8, '0');
+  const hex2 = (h2 >>> 0).toString(16).toUpperCase().padStart(8, '0');
+  return `${hex1.slice(0,4)}-${hex2.slice(0,4)}-${hex1.slice(4,8)}`;
+}
+
+const CURRENT_DEVICE_CODE = formatDeviceCode(getRawDeviceId());
+
+function getTrialStartKey() { return `wallet_trial_start_${CURRENT_DEVICE_CODE}`; }
+function getTrialUsedKey() { return `wallet_trial_used_${CURRENT_DEVICE_CODE}`; }
+function getTrialLastSeenKey() { return `wallet_trial_last_seen_${CURRENT_DEVICE_CODE}`; }
+function getTrialRegistryKey() { return `wallet_trial_claimed_registry`; }
+
+function readPersistedTrialStart() {
+  let startTs = 0;
+  if (typeof AndroidDevice !== "undefined" && AndroidDevice && typeof AndroidDevice.getTrialStart === "function") {
+    try {
+      const nativeVal = AndroidDevice.getTrialStart(CURRENT_DEVICE_CODE);
+      const parsedNative = parseInt(nativeVal, 10);
+      if (!isNaN(parsedNative) && parsedNative > 0) {
+        startTs = parsedNative;
+        safeSetItem(getTrialStartKey(), String(startTs));
+        safeSetItem(getTrialUsedKey(), "1");
+      }
+    } catch (e) {}
+  }
+
+  if (!startTs) {
+    const localStart = parseInt(safeGetItem(getTrialStartKey()) || "0", 10);
+    if (!isNaN(localStart) && localStart > 0) {
+      startTs = localStart;
+    }
+  }
+
+  if (!startTs) {
+    try {
+      const reg = JSON.parse(safeGetItem(getTrialRegistryKey()) || "{}");
+      if (reg && reg[CURRENT_DEVICE_CODE] && reg[CURRENT_DEVICE_CODE].start > 0) {
+        startTs = parseInt(reg[CURRENT_DEVICE_CODE].start, 10) || 0;
+      }
+    } catch (e) {}
+  }
+
+  return startTs;
+}
+
+function writePersistedTrialStart(startTs) {
+  const tsStr = String(startTs);
+  safeSetItem(getTrialStartKey(), tsStr);
+  safeSetItem(getTrialUsedKey(), "1");
+  safeSetItem(getTrialLastSeenKey(), tsStr);
+
+  try {
+    const reg = JSON.parse(safeGetItem(getTrialRegistryKey()) || "{}");
+    reg[CURRENT_DEVICE_CODE] = { start: startTs, claimed: true };
+    safeSetItem(getTrialRegistryKey(), JSON.stringify(reg));
+  } catch (e) {}
+
+  if (typeof AndroidDevice !== "undefined" && AndroidDevice && typeof AndroidDevice.saveTrialStart === "function") {
+    try {
+      AndroidDevice.saveTrialStart(CURRENT_DEVICE_CODE, tsStr);
+    } catch (e) {}
+  }
+}
+
+function getTrialState() {
+  const startTs = readPersistedTrialStart();
+  const usedFlag = safeGetItem(getTrialUsedKey()) === "1";
+  let regClaimed = false;
+  try {
+    const reg = JSON.parse(safeGetItem(getTrialRegistryKey()) || "{}");
+    if (reg && reg[CURRENT_DEVICE_CODE] && reg[CURRENT_DEVICE_CODE].claimed) {
+      regClaimed = true;
+    }
+  } catch (e) {}
+
+  if (!startTs && !usedFlag && !regClaimed) {
+    return { status: "AVAILABLE", remainingMs: TRIAL_DURATION_MS, startTs: 0 };
+  }
+
+  const now = Date.now();
+  const lastSeen = parseInt(safeGetItem(getTrialLastSeenKey()) || "0", 10) || 0;
+
+  const effectiveNow = Math.max(now, lastSeen);
+  if (now > lastSeen) {
+    safeSetItem(getTrialLastSeenKey(), String(now));
+  }
+
+  if (!startTs) {
+    return { status: "EXPIRED", remainingMs: 0, startTs: 0 };
+  }
+
+  const elapsed = effectiveNow - startTs;
+  const remainingMs = TRIAL_DURATION_MS - elapsed;
+
+  if (remainingMs <= 0) {
+    return { status: "EXPIRED", remainingMs: 0, startTs };
+  }
+
+  return { status: "ACTIVE", remainingMs, startTs };
+}
+
+function formatRemainingTrial(ms) {
+  if (ms <= 0) return "0 နာရီ";
+  const totalMinutes = Math.ceil(ms / (60 * 1000));
+  const days = Math.floor(totalMinutes / (60 * 24));
+  const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
+  const mins = totalMinutes % 60;
+  if (days > 0) {
+    return `${days} ရက် ${hours} နာရီ ကျန်`;
+  }
+  if (hours > 0) {
+    return `${hours} နာရီ ${mins} မိနစ် ကျန်`;
+  }
+  return `${mins} မိနစ် ကျန်`;
+}
+
+function isPermanentlyActivated() {
+  const savedKey = safeGetItem(`wallet_app_license_key_${CURRENT_DEVICE_CODE}`) || safeGetItem("wallet_app_license_key");
+  const expectedKey = generateExpectedKey(CURRENT_DEVICE_CODE);
+  return savedKey === expectedKey;
+}
+
+function startFreeTrial() {
+  const state = getTrialState();
+  if (state.status === "EXPIRED") {
+    checkLicense();
+    showToast("⚠️ ဤ Device ID အတွက် အစမ်းသုံး ၃ ရက် ပြည့်ပြီးဖြစ်ပါသည်။");
+    return;
+  }
+  if (state.status === "AVAILABLE") {
+    writePersistedTrialStart(Date.now());
+  }
+  document.getElementById("lockError").innerText = "";
+  checkLicense();
+  showToast("🎁 အစမ်း ၃ ရက် အသုံးပြုခွင့် စတင်ပါပြီ။");
+}
+
+function updateTrialVisualStatus() {
+  const activated = isPermanentlyActivated();
+  const headerBadge = document.getElementById("headerTrialBadge");
+  const modalStatus = document.getElementById("modalLicenseStatusText");
+  const modalActivateBox = document.getElementById("modalTrialActivateBox");
+
+  if (activated) {
+    if (headerBadge) headerBadge.style.display = "none";
+    if (modalStatus) {
+      modalStatus.style.color = "var(--success)";
+      modalStatus.innerText = "Status: Activated (One Device License)";
+    }
+    if (modalActivateBox) modalActivateBox.style.display = "none";
+    return;
+  }
+
+  const trial = getTrialState();
+  if (trial.status === "ACTIVE") {
+    const remText = formatRemainingTrial(trial.remainingMs);
+    if (headerBadge) {
+      headerBadge.style.display = "inline-flex";
+      headerBadge.innerText = `⏳ အစမ်းသုံး (${remText})`;
+    }
+    if (modalStatus) {
+      modalStatus.style.color = "var(--warning)";
+      modalStatus.innerText = `Status: 3-Day Free Trial (${remText})`;
+    }
+    if (modalActivateBox) modalActivateBox.style.display = "block";
+  } else {
+    checkLicense();
+  }
+}
+
+function checkLicense() {
+  const devEl = document.getElementById("displayDeviceId");
+  if (devEl) devEl.innerText = CURRENT_DEVICE_CODE;
+
+  const activated = isPermanentlyActivated();
+  const trial = getTrialState();
+
+  if (activated || trial.status === "ACTIVE") {
+    document.getElementById("lockScreen").style.display = "none";
+    document.getElementById("mainApp").style.display = "block";
+    syncTopTabOffset();
+    updateTrialVisualStatus();
+
+    clearInterval(trialTicker);
+    if (!activated && trial.status === "ACTIVE") {
+      trialTicker = setInterval(() => {
+        updateTrialVisualStatus();
+      }, 30000);
+    }
+  } else {
+    clearInterval(trialTicker);
+    document.getElementById("lockScreen").style.display = "flex";
+    document.getElementById("mainApp").style.display = "none";
+
+    const trialBtn = document.getElementById("trialBtn");
+    const expiredBox = document.getElementById("trialExpiredNotice");
+    const lockSubPrompt = document.getElementById("lockSubPrompt");
+
+    if (trial.status === "EXPIRED") {
+      if (trialBtn) trialBtn.style.display = "none";
+      if (expiredBox) {
+        expiredBox.style.display = "block";
+        expiredBox.innerText = "⚠️ ဤ Device ID အတွက် အစမ်းသုံး ၃ ရက် ပြည့်သွားပါပြီ။ ဆက်လက်အသုံးပြုရန် Activation Key ထည့်သွင်းပါ။";
+      }
+      if (lockSubPrompt) {
+        lockSubPrompt.innerText = "အစမ်းသုံး ၃ ရက် ပြည့်သွားပါပြီ။ အောက်ပါ Device ID ကို Admin ထံပေးပို့ပြီး Activation Key ထည့်သွင်းပါ။";
+      }
+    } else {
+      if (trialBtn) trialBtn.style.display = "block";
+      if (expiredBox) expiredBox.style.display = "none";
+      if (lockSubPrompt) {
+        lockSubPrompt.innerText = "အောက်ပါ Device ID ကို Admin ထံပေးပို့ပြီး Activation Key ထည့်သွင်းပါ (သို့မဟုတ်) အစမ်း ၃ ရက် အသုံးပြုနိုင်ပါသည်။";
+      }
+    }
+  }
+}
+
+function activateApp() {
+  const inputKey = document.getElementById("activationKeyInput").value.trim().toUpperCase();
+  const expectedKey = generateExpectedKey(CURRENT_DEVICE_CODE);
+  if (inputKey === expectedKey) {
+    safeSetItem("wallet_app_license_key", inputKey);
+    safeSetItem(`wallet_app_license_key_${CURRENT_DEVICE_CODE}`, inputKey);
+    document.getElementById("lockError").innerText = "";
+    checkLicense();
+    showToast("✅ App ကို အသုံးပြုခွင့် ပြုပြီးပါပြီ။");
+  } else {
+    document.getElementById("lockError").innerText = "❌ Activation Key မှားယွင်းနေပါသည်။";
+  }
+}
+
+function activateFromModal() {
+  const inputKey = document.getElementById("modalActivationKeyInput").value.trim().toUpperCase();
+  const expectedKey = generateExpectedKey(CURRENT_DEVICE_CODE);
+  if (inputKey === expectedKey) {
+    safeSetItem("wallet_app_license_key", inputKey);
+    safeSetItem(`wallet_app_license_key_${CURRENT_DEVICE_CODE}`, inputKey);
+    document.getElementById("modalActivationKeyInput").value = "";
+    closeDeviceInfoModal();
+    checkLicense();
+    showToast("✅ Activation Key အောင်မြင်စွာ ဖွင့်ပြီးပါပြီ။");
+  } else {
+    showToast("❌ Activation Key မှားယွင်းနေပါသည်။");
+  }
+}
+
+function copyDeviceId() {
+  const text = CURRENT_DEVICE_CODE;
+  const temp = document.createElement("textarea");
+  temp.value = text;
+  document.body.appendChild(temp);
+  temp.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(temp);
+  showToast("📋 Device ID Copy ကူးပြီးပါပြီ။");
+}
+
+function showDeviceInfo() {
+  const el = document.getElementById("modalDeviceIdText");
+  if (el) el.innerText = CURRENT_DEVICE_CODE;
+  updateTrialVisualStatus();
+  document.getElementById("deviceInfoModal").style.display = "flex";
+}
+function closeDeviceInfoModal() {
+  document.getElementById("deviceInfoModal").style.display = "none";
+}
+
+function getWalletShopLogoSVG(size, clsName) {
+  const px = size || 48;
+  const cls = clsName ? ` class="${clsName}"` : "";
+  return `<svg${cls} width="${px}" height="${px}" viewBox="0 0 64 64" aria-hidden="true">
+    <rect width="64" height="64" rx="14" fill="#f8fafc"/>
+    <circle cx="8" cy="10" r="3" fill="#0b57d0"/><circle cx="56" cy="10" r="3" fill="#ffe600"/><circle cx="8" cy="54" r="3" fill="#d91c24"/><circle cx="56" cy="54" r="3" fill="#4b15d6"/>
+    <rect x="33" y="13" width="21" height="38" rx="4" fill="#1e293b"/>
+    <rect x="36" y="16.5" width="15" height="6.5" rx="1.5" fill="#cbd5e1"/>
+    <text x="49.5" y="21.5" text-anchor="end" fill="#0f172a" font-family="monospace" font-weight="800" font-size="5.5">0</text>
+    <rect x="36" y="26" width="3.8" height="3.5" rx="0.8" fill="#e2e8f0"/><rect x="41.5" y="26" width="3.8" height="3.5" rx="0.8" fill="#e2e8f0"/><rect x="47" y="26" width="4" height="3.5" rx="0.8" fill="#f59e0b"/>
+    <rect x="36" y="31.5" width="3.8" height="3.5" rx="0.8" fill="#e2e8f0"/><rect x="41.5" y="31.5" width="3.8" height="3.5" rx="0.8" fill="#e2e8f0"/><rect x="47" y="31.5" width="4" height="3.5" rx="0.8" fill="#f59e0b"/>
+    <rect x="36" y="37" width="3.8" height="3.5" rx="0.8" fill="#e2e8f0"/><rect x="41.5" y="37" width="3.8" height="3.5" rx="0.8" fill="#e2e8f0"/><rect x="47" y="37" width="4" height="3.5" rx="0.8" fill="#f59e0b"/>
+    <rect x="36" y="42.5" width="9.3" height="4.5" rx="1" fill="#38bdf8"/><rect x="47" y="42.5" width="4" height="4.5" rx="1" fill="#10b981"/>
+    <path d="M13 21c0-3.2 2.4-5.5 5.6-5.5h19.5c2.2 0 3.9 1.7 3.9 3.9v27.2c0 2.2-1.7 3.9-3.9 3.9H18.6c-3.2 0-5.6-2.3-5.6-5.5V21z" fill="#0f172a"/>
+    <path d="M15.2 20.5c0-1.9 1.4-3.2 3.3-3.2h18.5" fill="none" stroke="#eab308" stroke-width="1.6" stroke-linecap="round"/>
+    <rect x="27" y="29" width="17" height="11" rx="3" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.2"/><circle cx="39.5" cy="34.5" r="2.2" fill="#eab308"/>
+    <ellipse cx="18.5" cy="46.5" rx="3.5" ry="1.4" fill="#10b981"/><ellipse cx="18.5" cy="44.2" rx="3.5" ry="1.4" fill="#34d399"/><ellipse cx="18.5" cy="41.9" rx="3.5" ry="1.4" fill="#6ee7b7"/>
+  </svg>`;
+}
+
+function renderAppBrandingIcons() {
+  const titleEl = document.getElementById("headerAppTitle");
+  if (titleEl) titleEl.textContent = APP_TITLE_TEXT;
+  const headerIconWrap = document.getElementById("headerAppIconWrap");
+  if (headerIconWrap) headerIconWrap.innerHTML = getWalletShopLogoSVG(48, "header-app-icon");
+  const lockIconWrap = document.getElementById("lockAppIcon");
+  if (lockIconWrap) lockIconWrap.innerHTML = getWalletShopLogoSVG(56, "");
+}
+
+/* =========================================================
+   MYANMAR WALLETS + CUSTOM USER-ADDED WALLETS
+   ========================================================= */
+const BUILTIN_WALLETS = [
+  "KBZPay",
+  "WavePay",
+  "AYA Pay",
+  "CB Pay",
+  "Trusty Pay",
+  "UAB Pay",
+  "MAB Mobile Bank",
+  "Yoma Bank / Next",
+  "OK$",
+  "MPT Money",
+  "OnePay",
+  "Citizens Pay",
+  "TrueMoney",
+  "MyTelPay",
+  "M-Pitesan"
+];
+
+const WALLET_ACCENT_COLOR = {
+  "KBZPay": "#0b57d0",
+  "WavePay": "#eab308",
+  "AYA Pay": "#d91c24",
+  "CB Pay": "#2b7de9",
+  "Trusty Pay": "#4b15d6",
+  "UAB Pay": "#16a34a",
+  "MAB Mobile Bank": "#b45309",
+  "Yoma Bank / Next": "#dc2626",
+  "OK$": "#ea580c",
+  "MPT Money": "#f59e0b",
+  "OnePay": "#0284c7",
+  "Citizens Pay": "#1e40af",
+  "TrueMoney": "#f97316",
+  "MyTelPay": "#e11d48",
+  "M-Pitesan": "#dc2626"
+};
+
+function loadJSON(key, fallback) {
+  try { const raw = safeGetItem(key); return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
+}
+
+let customUserWallets = loadJSON("wallet_custom_user_list", []);
+let customRates = loadJSON("wallet_custom_rates", {
+  "KBZPay": { out: 1.5, in: 0 },
+  "WavePay": { out: 1.5, in: 0 },
+  "AYA Pay": { out: 1.5, in: 0 },
+  "CB Pay": { out: 1.0, in: 0 },
+  "Trusty Pay": { out: 1.0, in: 0 },
+  "UAB Pay": { out: 1.0, in: 0 },
+  "MAB Mobile Bank": { out: 1.0, in: 0 },
+  "Yoma Bank / Next": { out: 1.0, in: 0 },
+  "OK$": { out: 1.5, in: 0 },
+  "MPT Money": { out: 1.5, in: 0 },
+  "OnePay": { out: 1.5, in: 0 },
+  "Citizens Pay": { out: 1.0, in: 0 },
+  "TrueMoney": { out: 1.5, in: 0 },
+  "MyTelPay": { out: 1.5, in: 0 },
+  "M-Pitesan": { out: 1.5, in: 0 }
+});
+
+/* Main Balance & Sub-Balances State */
+let balancesState = loadJSON("wallet_main_balances", {
+  main: 0,
+  kpay: 0,
+  wave: 0,
+  outsideCash: 0
+});
+
+function saveBalancesState() {
+  safeSetItem("wallet_main_balances", JSON.stringify(balancesState));
+}
+
+function getAllWallets() {
+  const customNames = customUserWallets.map(cw => cw.name);
+  return [...BUILTIN_WALLETS, ...customNames];
+}
+
+function getWalletAccent(walletName) {
+  if (WALLET_ACCENT_COLOR[walletName]) return WALLET_ACCENT_COLOR[walletName];
+  const found = customUserWallets.find(cw => cw.name === walletName);
+  return found && found.color ? found.color : "#1d4ed8";
+}
+
+function escapeHTML(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function getWalletLogoSVG(walletName, size) {
+  const px = size || 20;
+  switch (walletName) {
+    case "KBZPay": return `<svg class="wallet-logo-svg" width="${px}" height="${px}" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5.5" fill="#0b57d0"/><text x="11" y="12" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="Arial, sans-serif" font-weight="900" font-size="8.2">KBZ</text><text x="12" y="18.2" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="Arial, sans-serif" font-weight="700" font-size="6.8">Pay</text></svg>`;
+    case "WavePay": return `<svg class="wallet-logo-svg" width="${px}" height="${px}" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5.5" fill="#ffe600"/><circle cx="14" cy="12.5" r="5.5" fill="none" stroke="#1890d8" stroke-width="2.4"/><circle cx="14" cy="12.5" r="2" fill="#ffe600"/></svg>`;
+    case "AYA Pay": return `<svg class="wallet-logo-svg" width="${px}" height="${px}" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5.5" fill="#ffffff" stroke="#e5e7eb" stroke-width="0.8"/><path d="M12.2 4.5c-4.8 0-8.1 2.5-8.1 6.4 0 3.7 2.2 7.2 5.4 9.5.3.2.7 0 .6-.4-1.3-3.5-1.5-7.4-.5-11.2.5-1.9 2.3-2.8 5.2-2.8 2.4 0 3.7.4 3.7.8 0 .4-1.5.6-3.7.6-2.4 0-3.9.9-4.2 2.8-.2 1.4.2 3.1.8 4.4.2.4.7.4 1 .1 3.7-2.6 5.9-5.8 5.9-8.8 0-3.2-3-5.6-7.7-5.6z" fill="#d91c24"/></svg>`;
+    case "CB Pay": return `<svg class="wallet-logo-svg" width="${px}" height="${px}" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5.5" fill="#2b7de9"/><path d="M4.5 15a7.5 7.5 0 0 1 15 0" fill="none" stroke="#ffca28" stroke-width="2.5" stroke-linecap="round"/><path d="M7.5 15.5a4.5 4.5 0 0 1 9 0" fill="none" stroke="#4caf50" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+    case "Trusty Pay": return `<svg class="wallet-logo-svg" width="${px}" height="${px}" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5.5" fill="#4b15d6"/><text x="12" y="12.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="Arial, sans-serif" font-weight="900" font-size="8.2">KS</text></svg>`;
+    case "UAB Pay": return `<svg class="wallet-logo-svg" width="${px}" height="${px}" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5.5" fill="#16a34a"/><text x="12" y="12.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="Arial, sans-serif" font-weight="900" font-size="8">uab</text></svg>`;
+    case "MAB Mobile Bank": return `<svg class="wallet-logo-svg" width="${px}" height="${px}" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5.5" fill="#b45309"/><text x="12" y="12.5" text-anchor="middle" dominant-baseline="central" fill="#fef3c7" font-family="Arial, sans-serif" font-weight="900" font-size="7.5">MAB</text></svg>`;
+    case "Yoma Bank / Next": return `<svg class="wallet-logo-svg" width="${px}" height="${px}" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5.5" fill="#dc2626"/><text x="12" y="12.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="Arial, sans-serif" font-weight="900" font-size="7.2">YOMA</text></svg>`;
+    case "OK$": return `<svg class="wallet-logo-svg" width="${px}" height="${px}" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5.5" fill="#ea580c"/><text x="12" y="12.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="Arial, sans-serif" font-weight="900" font-size="8.5">OK$</text></svg>`;
+    case "MPT Money": return `<svg class="wallet-logo-svg" width="${px}" height="${px}" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5.5" fill="#facc15"/><text x="12" y="12.5" text-anchor="middle" dominant-baseline="central" fill="#1e3a8a" font-family="Arial, sans-serif" font-weight="900" font-size="7.8">MPT</text></svg>`;
+    case "OnePay": return `<svg class="wallet-logo-svg" width="${px}" height="${px}" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5.5" fill="#0284c7"/><text x="12" y="12.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="Arial, sans-serif" font-weight="900" font-size="8.5">1P</text></svg>`;
+    case "Citizens Pay": return `<svg class="wallet-logo-svg" width="${px}" height="${px}" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5.5" fill="#1e40af"/><text x="12" y="12.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="Arial, sans-serif" font-weight="900" font-size="8">CP</text></svg>`;
+    case "TrueMoney": return `<svg class="wallet-logo-svg" width="${px}" height="${px}" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5.5" fill="#f97316"/><text x="12" y="12.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="Arial, sans-serif" font-weight="900" font-size="8">TM</text></svg>`;
+    case "MyTelPay": return `<svg class="wallet-logo-svg" width="${px}" height="${px}" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5.5" fill="#e11d48"/><text x="12" y="12.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="Arial, sans-serif" font-weight="900" font-size="8">MT</text></svg>`;
+    case "M-Pitesan": return `<svg class="wallet-logo-svg" width="${px}" height="${px}" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5.5" fill="#dc2626"/><text x="12" y="12.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="Arial, sans-serif" font-weight="900" font-size="8">MP</text></svg>`;
+    default: {
+      const bg = getWalletAccent(walletName);
+      const initials = (walletName || "WP").replace(/[^A-Za-z0-9\u1000-\u109F]/g, "").slice(0, 2).toUpperCase() || "WP";
+      return `<svg class="wallet-logo-svg" width="${px}" height="${px}" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5.5" fill="${bg}"/><text x="12" y="12.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="Arial, sans-serif" font-weight="900" font-size="8.2">${escapeHTML(initials)}</text></svg>`;
+    }
+  }
+}
+
+function renderWalletBrand(walletName, size) {
+  const px = size || 20;
+  return `<span class="wallet-brand">${getWalletLogoSVG(walletName, px)}<span class="wallet-label">${escapeHTML(walletName)}</span></span>`;
+}
+
+/* Main Balance Modal Logic */
+function openBalancesModal() {
+  document.getElementById("inputMainBalance").value = balancesState.main || 0;
+  document.getElementById("inputKpayBalance").value = balancesState.kpay || 0;
+  document.getElementById("inputWaveBalance").value = balancesState.wave || 0;
+  document.getElementById("inputOutsideCashBalance").value = balancesState.outsideCash || 0;
+  document.getElementById("balancesModal").style.display = "flex";
+}
+
+function closeBalancesModal() {
+  document.getElementById("balancesModal").style.display = "none";
+}
+
+function saveBalancesFromModal() {
+  const kpayVal = parseFloat(document.getElementById("inputKpayBalance").value) || 0;
+  const waveVal = parseFloat(document.getElementById("inputWaveBalance").value) || 0;
+  const outsideCashVal = parseFloat(document.getElementById("inputOutsideCashBalance").value) || 0;
+  const rawMainInput = document.getElementById("inputMainBalance").value;
+  const mainVal = rawMainInput !== "" ? (parseFloat(rawMainInput) || 0) : (kpayVal + waveVal + outsideCashVal);
+
+  balancesState = {
+    main: mainVal,
+    kpay: kpayVal,
+    wave: waveVal,
+    outsideCash: outsideCashVal
+  };
+  saveBalancesState();
+  renderMainBalancesUI();
+  calculate();
+  closeBalancesModal();
+  showToast("✅ Main Balance နှင့် လက်ကျန်များ သိမ်းဆည်းပြီးပါပြီ။");
+}
+
+function renderMainBalancesUI() {
+  const mainEl = document.getElementById("mainBalanceDisplay");
+  const kpayEl = document.getElementById("subKpayDisplay");
+  const waveEl = document.getElementById("subWaveDisplay");
+  const cashEl = document.getElementById("subOutsideCashDisplay");
+
+  if (mainEl) mainEl.innerText = (balancesState.main || 0).toLocaleString() + " ကျပ်";
+  if (kpayEl) kpayEl.innerText = (balancesState.kpay || 0).toLocaleString();
+  if (waveEl) waveEl.innerText = (balancesState.wave || 0).toLocaleString();
+  if (cashEl) cashEl.innerText = (balancesState.outsideCash || 0).toLocaleString();
+
+  let sumOut = 0, sumIn = 0;
+  logs.forEach(item => {
+    if (item.mode === "OUT") sumOut += item.amount;
+    else sumIn += item.amount;
+  });
+  const combinedSum = sumIn + sumOut;
+
+  const flowInEl = document.getElementById("flowInTotal");
+  const flowOutEl = document.getElementById("flowOutTotal");
+  const flowSumEl = document.getElementById("flowCombinedSum");
+
+  if (flowInEl) flowInEl.innerText = sumIn.toLocaleString();
+  if (flowOutEl) flowOutEl.innerText = sumOut.toLocaleString();
+  if (flowSumEl) flowSumEl.innerText = combinedSum.toLocaleString();
+}
+
+/* Custom Wallet Modal Logic */
+const SWATCH_COLORS = ["#1d4ed8", "#059669", "#dc2626", "#d97706", "#7c3aed", "#0891b2", "#db2777", "#334155"];
+let selectedNewWalletColor = SWATCH_COLORS[0];
+
+function renderColorSwatches() {
+  const container = document.getElementById("walletColorSwatches");
+  if (!container) return;
+  container.innerHTML = SWATCH_COLORS.map(c => `
+    <div class="color-swatch ${c === selectedNewWalletColor ? 'active' : ''}" style="background:${c};" onclick="pickNewWalletColor('${c}')"></div>
+  `).join("");
+}
+
+function pickNewWalletColor(color) {
+  selectedNewWalletColor = color;
+  renderColorSwatches();
+}
+
+function openCustomWalletModal() {
+  document.getElementById("newWalletNameInput").value = "";
+  document.getElementById("newWalletOutPct").value = "1.5";
+  document.getElementById("newWalletInPct").value = "0";
+  selectedNewWalletColor = SWATCH_COLORS[0];
+  renderColorSwatches();
+  renderCustomWalletListInModal();
+  document.getElementById("customWalletModal").style.display = "flex";
+}
+
+function closeCustomWalletModal() {
+  document.getElementById("customWalletModal").style.display = "none";
+}
+
+function renderCustomWalletListInModal() {
+  const container = document.getElementById("customWalletListContainer");
+  if (!container) return;
+  if (customUserWallets.length === 0) {
+    container.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center; padding:8px 0;">ကိုယ်တိုင်ထပ်ထည့်ထားသော Pay မရှိသေးပါ</div>`;
+    return;
+  }
+  container.innerHTML = customUserWallets.map((cw, idx) => `
+    <div class="custom-wallet-row">
+      <div>${renderWalletBrand(cw.name, 20)}</div>
+      <button type="button" class="del-btn" onclick="deleteCustomWallet(${idx})" title="ဖျက်မည်">✕</button>
+    </div>
+  `).join("");
+}
+
+function addNewCustomWallet() {
+  const rawName = (document.getElementById("newWalletNameInput").value || "").trim();
+  if (!rawName) {
+    showToast("⚠️ Pay / Bank အမည် ထည့်သွင်းပါ။");
+    return;
+  }
+  const allExisting = getAllWallets().map(w => w.toLowerCase());
+  if (allExisting.includes(rawName.toLowerCase())) {
+    showToast("⚠️ ဤ Pay အမည် ရှိပြီးသားဖြစ်ပါသည်။");
+    return;
+  }
+
+  const outPct = parseFloat(document.getElementById("newWalletOutPct").value) || 0;
+  const inPct = parseFloat(document.getElementById("newWalletInPct").value) || 0;
+
+  customUserWallets.push({ name: rawName, color: selectedNewWalletColor });
+  safeSetItem("wallet_custom_user_list", JSON.stringify(customUserWallets));
+
+  customRates[rawName] = { out: outPct, in: inPct };
+  safeSetItem("wallet_custom_rates", JSON.stringify(customRates));
+
+  currentWallet = rawName;
+  renderWalletSelectOptions();
+  updateCustomPctDisplay();
+  renderWalletSummaryModal();
+  calculate();
+  closeCustomWalletModal();
+  showToast(`✅ "${rawName}" ကို ထည့်သွင်းပြီးပါပြီ။`);
+}
+
+function deleteCustomWallet(idx) {
+  const removed = customUserWallets[idx];
+  if (!removed) return;
+  customUserWallets.splice(idx, 1);
+  safeSetItem("wallet_custom_user_list", JSON.stringify(customUserWallets));
+  if (currentWallet === removed.name) {
+    currentWallet = "KBZPay";
+  }
+  renderWalletSelectOptions();
+  updateCustomPctDisplay();
+  renderWalletSummaryModal();
+  renderCustomWalletListInModal();
+  calculate();
+  showToast(`🗑️ "${removed.name}" ကို ဖျက်ပြီးပါပြီ။`);
+}
+
+let currentMode = "OUT", currentWallet = "KBZPay", rateType = "OFFICIAL", feeMode = "EXTRA";
+let logs = loadJSON("wallet_tx_logs", []);
+
+function getLocalTodayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function syncTopTabOffset() {
+  const hdr = document.querySelector("#mainApp > header");
+  const tabBar = document.querySelector(".top-tab-bar");
+  if (hdr && tabBar) {
+    tabBar.style.top = hdr.offsetHeight + "px";
+  }
+}
+
+function updateSelectedWalletPreview() {
+  const selectEl = document.getElementById("walletSelect");
+  if (selectEl) {
+    selectEl.value = currentWallet;
+  }
+  const badgeEl = document.getElementById("selectedWalletBadge");
+  if (badgeEl) {
+    badgeEl.innerHTML = renderWalletBrand(currentWallet, 22);
+  }
+}
+
+function renderWalletSelectOptions() {
+  const selectEl = document.getElementById("walletSelect");
+  const allWallets = getAllWallets();
+  if (!allWallets.includes(currentWallet)) {
+    currentWallet = allWallets[0] || "KBZPay";
+  }
+  if (selectEl) {
+    selectEl.innerHTML = allWallets.map(w => `<option value="${escapeHTML(w)}" ${w === currentWallet ? "selected" : ""}>${escapeHTML(w)}</option>`).join("");
+  }
+  updateSelectedWalletPreview();
+}
+
+function initUI() {
+  renderAppBrandingIcons();
+  renderWalletSelectOptions();
+  renderMainBalancesUI();
+  const sumDateEl = document.getElementById("summaryDateFilter");
+  if (sumDateEl && !sumDateEl.value) sumDateEl.value = getLocalTodayStr();
+  updateCustomPctDisplay();
+  renderLogs();
+  renderWalletSummaryModal();
+  calculate();
+  syncTopTabOffset();
+}
+
+function switchTab(tabId) {
+  const tabs = [
+    { view: "tabCalc", btn: "tabBtnCalc" },
+    { view: "tabLogs", btn: "tabBtnLogs" },
+    { view: "tabWallet", btn: "tabBtnWallet" },
+    { view: "tabBackup", btn: "tabBtnBackup" }
+  ];
+  tabs.forEach(t => {
+    const v = document.getElementById(t.view);
+    const b = document.getElementById(t.btn);
+    if (v) v.classList.toggle("active", t.view === tabId);
+    if (b) b.classList.toggle("active", t.view === tabId);
+  });
+  if (tabId === "tabLogs") {
+    renderLogs();
+  } else if (tabId === "tabWallet") {
+    const sumDateEl = document.getElementById("summaryDateFilter");
+    if (sumDateEl && !sumDateEl.value) sumDateEl.value = getLocalTodayStr();
+    renderWalletSummaryModal();
+  } else if (tabId === "tabBackup") {
+    loadDownloadCsvList();
+  }
+}
+
+function selectWallet(val) {
+  const allWallets = getAllWallets();
+  if (allWallets.includes(val)) {
+    currentWallet = val;
+  }
+  updateSelectedWalletPreview();
+  updateCustomPctDisplay();
+  calculate();
+}
+function setMode(m) {
+  currentMode = m;
+  document.getElementById("btnModeOut").classList.toggle("active", m === "OUT");
+  document.getElementById("btnModeIn").classList.toggle("active", m === "IN");
+  document.getElementById("amountLabel").innerText = m === "OUT" ? "လာထုတ်သည့် ငွေပမာဏ (ကျပ်)" : "လာသွင်းသည့် ငွေပမာဏ (ကျပ်)";
+  document.getElementById("deductOptionBox").style.display = m === "OUT" ? "block" : "none";
+  updateCustomPctDisplay();
+  calculate();
+}
+function setRateType(rt) {
+  rateType = rt;
+  document.getElementById("rateOfficial").classList.toggle("active", rt === "OFFICIAL");
+  document.getElementById("rateCustom").classList.toggle("active", rt === "CUSTOM");
+  document.getElementById("rateManual").classList.toggle("active", rt === "MANUAL");
+  document.getElementById("manualFeeBox").style.display = rt === "MANUAL" ? "block" : "none";
+  calculate();
+}
+function setManualFee(val) { document.getElementById("manualFeeInput").value = val === 0 ? "" : val; calculate(); }
+function setFeeMode(fm) {
+  feeMode = fm;
+  document.getElementById("optExtra").classList.toggle("active", fm === "EXTRA");
+  document.getElementById("optDeduct").classList.toggle("active", fm === "DEDUCT");
+  calculate();
+}
+function updateCustomPctDisplay() {
+  const rateObj = customRates[currentWallet] || { out: 0, in: 0 };
+  document.getElementById("currentCustomPct").innerText = currentMode === "OUT" ? rateObj.out : rateObj.in;
+}
+function addAmount(val) { const inp = document.getElementById("amountInput"); inp.value = (parseFloat(inp.value) || 0) + val; calculate(); }
+function setAmount(val) {
+  document.getElementById("amountInput").value = val === 0 ? "" : val;
+  if (val === 0 && rateType === "MANUAL") document.getElementById("manualFeeInput").value = "";
+  calculate();
+}
+
+function getOfficialFee(wallet, mode, amt) {
+  if (amt <= 0 || mode === "IN") return 0;
+  if (wallet === "AYA Pay") {
+    if (amt <= 10000) return 300; if (amt <= 25000) return 500; if (amt <= 50000) return 950;
+    if (amt <= 100000) return 1200; if (amt <= 150000) return 1700; if (amt <= 200000) return 2200;
+    if (amt <= 300000) return 2400; if (amt <= 400000) return 3100; if (amt <= 500000) return 3600;
+    if (amt <= 600000) return 4500; if (amt <= 700000) return 5000; if (amt <= 800000) return 5500;
+    if (amt <= 900000) return 6000; return 6500;
+  }
+  if (wallet === "KBZPay") {
+    if (amt <= 10000) return 300; if (amt <= 25000) return 600; if (amt <= 50000) return 950;
+    if (amt <= 100000) return 1300; if (amt <= 200000) return 2200; if (amt <= 300000) return 2800;
+    if (amt <= 500000) return 4200; return 7800;
+  }
+  if (wallet === "WavePay") {
+    if (amt <= 10000) return 300; if (amt <= 25000) return 600; if (amt <= 50000) return 800;
+    if (amt <= 100000) return 1200; if (amt <= 150000) return 1600; if (amt <= 200000) return 2000;
+    return 2400;
+  }
+  return 0;
+}
+
+function calculate() {
+  const amt = parseFloat(document.getElementById("amountInput").value) || 0;
+  let fee = 0;
+  if (rateType === "OFFICIAL") fee = getOfficialFee(currentWallet, currentMode, amt);
+  else if (rateType === "CUSTOM") {
+    const rateObj = customRates[currentWallet] || { out: 0, in: 0 };
+    fee = Math.round(amt * ((currentMode === "OUT" ? rateObj.out : rateObj.in) / 100));
+  } else if (rateType === "MANUAL") fee = Math.max(0, parseFloat(document.getElementById("manualFeeInput").value) || 0);
+
+  let totalTransferOrCollect = amt, cashHandedOrReceived = amt;
+  let mainDelta = 0;
+
+  if (currentMode === "OUT") {
+    if (feeMode === "EXTRA") {
+      document.getElementById("resTotalLabel").innerText = "ဖောက်သည် လွှဲပေးရမည့် စုစုပေါင်း";
+      document.getElementById("resCashLabel").innerText = "ဆိုင်မှ ထုတ်ပေးရမည့် ငွေသား";
+      totalTransferOrCollect = amt + fee;
+      cashHandedOrReceived = amt;
+      // ငွေထုတ်: Main Balance ထဲမှ ငွေသားထုတ်ပေးရသဖြင့် လျော့မည် (-amt)၊ ဝန်ဆောင်ခ ရမည် (+fee)
+      mainDelta = -amt + fee;
+    } else {
+      document.getElementById("resTotalLabel").innerText = "ဖောက်သည် လွှဲပေးသည့် ပမာဏ";
+      document.getElementById("resCashLabel").innerText = "ဆိုင်မှ လက်ငင်းထုတ်ပေးရမည့် ငွေသား";
+      totalTransferOrCollect = amt;
+      cashHandedOrReceived = Math.max(0, amt - fee);
+      mainDelta = -cashHandedOrReceived;
+    }
+  } else {
+    document.getElementById("resTotalLabel").innerText = "ဖောက်သည်ထံမှ ယူရမည့် ငွေသား";
+    document.getElementById("resCashLabel").innerText = "Wallet ထဲသို့ လွှဲထည့်ပေးရမည့် ပမာဏ";
+    totalTransferOrCollect = amt + fee;
+    cashHandedOrReceived = amt;
+    // ငွေသွင်း: ဖောက်သည်ထံမှ ငွေသားရမည် (+amt)၊ ဝန်ဆောင်ခ ရမည် (+fee)
+    mainDelta = amt + fee;
+  }
+
+  const projectedMain = (balancesState.main || 0) + (amt > 0 ? mainDelta : 0);
+
+  document.getElementById("resBase").innerText = amt.toLocaleString() + " ကျပ်";
+  document.getElementById("resFee").innerText = fee.toLocaleString() + " ကျပ်";
+  document.getElementById("resTotal").innerText = totalTransferOrCollect.toLocaleString() + " ကျပ်";
+  document.getElementById("resCash").innerText = cashHandedOrReceived.toLocaleString() + " ကျပ်";
+  document.getElementById("resProjectedMainBal").innerText = projectedMain.toLocaleString() + " ကျပ်";
+  return { amt, fee, totalTransferOrCollect, cashHandedOrReceived, mainDelta };
+}
+
+function applyTransactionToSubBalances(walletName, mode, amt, fee) {
+  const lower = (walletName || "").toLowerCase();
+  if (mode === "OUT") {
+    balancesState.main = (balancesState.main || 0) + (feeMode === "EXTRA" ? (-amt + fee) : (-Math.max(0, amt - fee)));
+    const cashGiven = feeMode === "EXTRA" ? amt : Math.max(0, amt - fee);
+    balancesState.outsideCash = (balancesState.outsideCash || 0) - cashGiven;
+    if (lower.includes("kbz") || lower.includes("kpay")) {
+      balancesState.kpay = (balancesState.kpay || 0) + amt;
+    } else if (lower.includes("wave")) {
+      balancesState.wave = (balancesState.wave || 0) + amt;
+    }
+  } else {
+    balancesState.main = (balancesState.main || 0) + amt + fee;
+    balancesState.outsideCash = (balancesState.outsideCash || 0) + amt + fee;
+    if (lower.includes("kbz") || lower.includes("kpay")) {
+      balancesState.kpay = (balancesState.kpay || 0) - amt;
+    } else if (lower.includes("wave")) {
+      balancesState.wave = (balancesState.wave || 0) - amt;
+    }
+  }
+  saveBalancesState();
+}
+
+function saveTransaction() {
+  const { amt, fee } = calculate();
+  if (amt <= 0) { showToast("⚠️ ငွေပမာဏ ဦးစွာ ထည့်သွင်းပါ။"); return; }
+  const now = new Date();
+  logs.unshift({
+    id: Date.now(), date: getLocalTodayStr(),
+    time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    wallet: currentWallet, mode: currentMode, amount: amt, fee: fee
+  });
+  safeSetItem("wallet_tx_logs", JSON.stringify(logs));
+  applyTransactionToSubBalances(currentWallet, currentMode, amt, fee);
+  renderMainBalancesUI();
+  renderLogs(); renderWalletSummaryModal(); setAmount(0);
+  showToast("✅ မှတ်တမ်းနှင့် Main Balance သိမ်းပြီးပါပြီ။");
+}
+
+function renderLogs() {
+  let sumOut = 0, sumIn = 0, sumFee = 0;
+  logs.forEach(item => { if (item.mode === "OUT") sumOut += item.amount; else sumIn += item.amount; sumFee += item.fee; });
+  document.getElementById("sumOut").innerText = sumOut.toLocaleString();
+  document.getElementById("sumIn").innerText = sumIn.toLocaleString();
+  document.getElementById("sumFee").innerText = sumFee.toLocaleString();
+
+  const listEl = document.getElementById("logListBody");
+  if (logs.length === 0) {
+    listEl.innerHTML = `<div style="text-align:center; color:#94a3b8; padding:14px 0; font-size:13px;">မှတ်တမ်း မရှိသေးပါ</div>`;
+    return;
+  }
+
+  listEl.innerHTML = logs.map(item => `
+    <div class="log-item">
+      <div class="log-left">
+        <div class="log-top-line">
+          ${renderWalletBrand(item.wallet, 18)}
+          <span class="badge ${item.mode === 'OUT' ? 'badge-out' : 'badge-in'}">${item.mode === 'OUT' ? 'ငွေထုတ်' : 'ငွေသွင်း'}</span>
+        </div>
+        <div class="log-time num">${item.date ? item.date + ' · ' : ''}${item.time}</div>
+      </div>
+      <div class="log-right">
+        <div class="log-amt num">${item.amount.toLocaleString()} ကျပ်</div>
+        <div class="log-fee num">ခ: ${item.fee.toLocaleString()}</div>
+      </div>
+      <button type="button" class="del-btn" onclick="deleteLog(${item.id})" aria-label="Delete">✕</button>
+    </div>
+  `).join("");
+}
+
+function deleteLog(id) {
+  logs = logs.filter(l => l.id !== id);
+  safeSetItem("wallet_tx_logs", JSON.stringify(logs));
+  renderMainBalancesUI();
+  renderLogs();
+  renderWalletSummaryModal();
+  showToast("🗑️ ဖျက်ပြီးပါပြီ။");
+}
+
+function openClearLogsModal() {
+  if (logs.length === 0) {
+    showToast("⚠️ ဖျက်ရန် မှတ်တမ်း မရှိသေးပါ။");
+    return;
+  }
+  document.getElementById("clearLogsModal").style.display = "flex";
+}
+function closeClearLogsModal() {
+  document.getElementById("clearLogsModal").style.display = "none";
+}
+function confirmClearLogs() {
+  logs = [];
+  safeSetItem("wallet_tx_logs", JSON.stringify(logs));
+  renderMainBalancesUI();
+  renderLogs();
+  renderWalletSummaryModal();
+  closeClearLogsModal();
+  showToast("🗑️ မှတ်တမ်းအားလုံး ဖျက်ပြီးပါပြီ။");
+}
+function clearLogs() {
+  openClearLogsModal();
+}
+
+function openWalletSummary() { switchTab("tabWallet"); }
+function closeWalletSummary() { switchTab("tabCalc"); }
+function setSummaryToday() { document.getElementById("summaryDateFilter").value = getLocalTodayStr(); renderWalletSummaryModal(); }
+function setSummaryAll() { document.getElementById("summaryDateFilter").value = ""; renderWalletSummaryModal(); }
+
+function renderWalletSummaryModal() {
+  const filterEl = document.getElementById("summaryDateFilter");
+  const filterDate = filterEl ? filterEl.value : "";
+  const filtered = filterDate ? logs.filter(item => item.date === filterDate) : logs;
+  const allWallets = getAllWallets();
+  const stats = {};
+  allWallets.forEach(w => { stats[w] = { out: 0, in: 0, fee: 0, count: 0 }; });
+  filtered.forEach(item => {
+    if (!stats[item.wallet]) {
+      stats[item.wallet] = { out: 0, in: 0, fee: 0, count: 0 };
+      allWallets.push(item.wallet);
+    }
+    if (item.mode === "OUT") stats[item.wallet].out += item.amount; else stats[item.wallet].in += item.amount;
+    stats[item.wallet].fee += item.fee; stats[item.wallet].count += 1;
+  });
+  const listEl = document.getElementById("walletSummaryList");
+  if (!listEl) return;
+  listEl.innerHTML = allWallets.map(w => {
+    const s = stats[w], net = s.out - s.in;
+    const netText = net > 0 ? `+${net.toLocaleString()} ကျပ်` : `${net.toLocaleString()} ကျပ်`;
+    const netColor = net > 0 ? "#059669" : (net < 0 ? "#dc2626" : "#0f172a");
+    const borderAccent = getWalletAccent(w);
+    return `
+      <div class="wallet-stat-card" style="border-left-color:${borderAccent};">
+        <div class="w-stat-head">${renderWalletBrand(w, 22)}<span class="w-stat-badge num">${s.count} ကြိမ်</span></div>
+        <div class="w-stat-grid num">
+          <div><span style="color:var(--muted);">ငွေထုတ်:</span><br><strong style="color:var(--danger);">${s.out.toLocaleString()} ကျပ်</strong></div>
+          <div><span style="color:var(--muted);">ငွေသွင်း:</span><br><strong style="color:var(--success);">${s.in.toLocaleString()} ကျပ်</strong></div>
+        </div>
+        <div class="w-stat-net num">
+          <span>ဝန်ဆောင်ခ: <strong style="color:var(--primary);">${s.fee.toLocaleString()} ကျပ်</strong></span>
+          <span>အတိုး/အလျော့: <strong style="color:${netColor};">${netText}</strong></span>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function exportCSV() {
+  if (logs.length === 0) { showToast("⚠️ Export လုပ်ရန် မှတ်တမ်း မရှိသေးပါ။"); return; }
+  let csv = "ရက်စွဲ,အချိန်,Wallet,အမျိုးအစား,ငွေပမာဏ,ဝန်ဆောင်ခ\n";
+  logs.forEach(r => {
+    const typeText = r.mode === "OUT" ? "ငွေထုတ် (Cash Out)" : "ငွေသွင်း (Cash In)";
+    csv += `${r.date},${r.time},${r.wallet},${typeText},${r.amount},${r.fee}\n`;
+  });
+  const fileName = "wallet_log_" + getLocalTodayStr() + ".csv";
+  if (typeof AndroidDownloader !== "undefined" && AndroidDownloader && typeof AndroidDownloader.saveCsv === "function") {
+    AndroidDownloader.saveCsv(csv, fileName);
+    return;
+  }
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = fileName;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast("📥 CSV ဖိုင် Export ထုတ်ပြီးပါပြီ။");
+}
+
+let pendingImportedLogs = [];
+
+function loadDownloadCsvList() {
+  const box = document.getElementById("downloadCsvListBox");
+  const listEl = document.getElementById("downloadCsvList");
+  if (!box || !listEl) return;
+  if (typeof AndroidCsvImporter !== "undefined" && AndroidCsvImporter && typeof AndroidCsvImporter.listDownloadCsvFiles === "function") {
+    try {
+      const files = JSON.parse(AndroidCsvImporter.listDownloadCsvFiles() || "[]");
+      if (Array.isArray(files) && files.length > 0) {
+        box.style.display = "block";
+        listEl.innerHTML = files.map(f => `
+          <div class="csv-file-item" onclick="importFromAndroidPath('${encodeURIComponent(f.path)}')">
+            <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; font-weight:700;">📄 ${escapeHTML(f.name)}</div>
+            <span style="font-size:11px; color:#0284c7; font-weight:800; flex-shrink:0;">ဖတ်မည်</span>
+          </div>
+        `).join("");
+        return;
+      }
+    } catch (e) {}
+  }
+  box.style.display = "none";
+}
+
+function importFromAndroidPath(encodedPath) {
+  if (typeof AndroidCsvImporter === "undefined" || !AndroidCsvImporter || typeof AndroidCsvImporter.readCsvFile !== "function") {
+    showToast("⚠️ Android ဖိုင်ဖတ်စနစ် မတွေ့ပါ။");
+    return;
+  }
+  const content = AndroidCsvImporter.readCsvFile(decodeURIComponent(encodedPath)) || "";
+  if (!content.trim()) { showToast("⚠️ ဖိုင်ထဲတွင် အချက်အလက် မရှိပါ။"); return; }
+  processCSVText(content);
+}
+
+function openCSVImportOptions() {
+  document.getElementById("csvPasteTextarea").value = "";
+  switchTab("tabBackup");
+}
+function closeCSVPasteModal() { switchTab("tabCalc"); }
+function triggerCSVImport() { const input = document.getElementById("csvFileInput"); input.value = ""; input.click(); }
+
+function parseCSVLine(line) {
+  const result = []; let current = ""; let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') { if (inQuotes && line[i + 1] === '"') { current += '"'; i++; } else inQuotes = !inQuotes; }
+    else if (ch === ',' && !inQuotes) { result.push(current.trim()); current = ""; }
+    else current += ch;
+  }
+  result.push(current.trim());
+  return result;
+}
+
+function normalizeImportedWallet(rawWallet) {
+  const clean = (rawWallet || "").trim().toLowerCase().replace(/\s+/g, "");
+  if (clean.includes("kbz") || clean.includes("kpay")) return "KBZPay";
+  if (clean.includes("wave")) return "WavePay";
+  if (clean.includes("aya")) return "AYA Pay";
+  if (clean.includes("cb")) return "CB Pay";
+  if (clean.includes("trusty")) return "Trusty Pay";
+  if (clean.includes("uab")) return "UAB Pay";
+  if (clean.includes("mab")) return "MAB Mobile Bank";
+  if (clean.includes("yoma") || clean.includes("next")) return "Yoma Bank / Next";
+  if (clean.includes("ok$") || clean === "ok") return "OK$";
+  if (clean.includes("mpt")) return "MPT Money";
+  if (clean.includes("onepay")) return "OnePay";
+  if (clean.includes("citizen")) return "Citizens Pay";
+  if (clean.includes("true")) return "TrueMoney";
+  if (clean.includes("mytel")) return "MyTelPay";
+  if (clean.includes("mpitesan") || clean.includes("pitesan")) return "M-Pitesan";
+  const allWallets = getAllWallets();
+  const matched = allWallets.find(w => w.toLowerCase().replace(/\s+/g, "") === clean);
+  return matched || (rawWallet ? rawWallet.trim() : "KBZPay");
+}
+
+function processCSVText(rawContent) {
+  let content = (rawContent || "").replace(/^\uFEFF/, "");
+  const lines = content.split(/\r?\n/).filter(line => line.trim() !== "");
+  if (lines.length === 0) { showToast("⚠️ CSV ဖိုင်ထဲတွင် အချက်အလက် မရှိပါ။"); return; }
+  const parsedItems = [];
+  const fallbackDate = getLocalTodayStr();
+  const fallbackTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  lines.forEach((line, idx) => {
+    const cols = parseCSVLine(line);
+    if (cols.length < 5) return;
+    const firstColLower = (cols[0] || "").toLowerCase(), thirdColLower = (cols[2] || "").toLowerCase();
+    if (idx === 0 && (firstColLower.includes("ရက်စွဲ") || firstColLower.includes("date") || thirdColLower.includes("wallet"))) return;
+    const rawDate = (cols[0] || "").trim();
+    const dateVal = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : fallbackDate;
+    const timeVal = (cols[1] || "").trim() || fallbackTime;
+    const walletVal = normalizeImportedWallet(cols[2]);
+    const rawMode = (cols[3] || "").toLowerCase();
+    const modeVal = (rawMode.includes("သွင်း") || rawMode.includes("in")) && !rawMode.includes("ထုတ်") && !rawMode.includes("out") ? "IN" : "OUT";
+    const amountVal = parseFloat((cols[4] || "0").replace(/[,\s]/g, "")) || 0;
+    const feeVal = parseFloat((cols[5] || "0").replace(/[,\s]/g, "")) || 0;
+    if (amountVal > 0) parsedItems.push({ id: Date.now() + idx + Math.floor(Math.random() * 1000), date: dateVal, time: timeVal, wallet: walletVal, mode: modeVal, amount: amountVal, fee: feeVal });
+  });
+  if (parsedItems.length === 0) { showToast("⚠️ မှန်ကန်သော မှတ်တမ်းများ ရှာမတွေ့ပါ။"); return; }
+  pendingImportedLogs = parsedItems;
+  document.getElementById("csvImportSummaryText").innerHTML = `CSV မှတ်တမ်းစုစုပေါင်း <strong class="num">${parsedItems.length}</strong> ကြောင်း တွေ့ရှိပါသည်။ မည်သို့ ထည့်သွင်းမည်နည်း?`;
+  document.getElementById("csvImportModal").style.display = "flex";
+}
+
+function parsePastedCSV() { processCSVText(document.getElementById("csvPasteTextarea").value || ""); }
+
+function importCSV(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try { processCSVText(e.target.result || ""); } catch (err) { showToast("❌ CSV ဖိုင်ဖတ်ရာတွင် အမှားဖြစ်သည်။"); } finally { event.target.value = ""; }
+  };
+  reader.readAsText(file, "UTF-8");
+}
+
+function closeCSVImportModal() { document.getElementById("csvImportModal").style.display = "none"; pendingImportedLogs = []; }
+function confirmCSVImport(action) {
+  if (pendingImportedLogs.length === 0) { closeCSVImportModal(); return; }
+  const count = pendingImportedLogs.length;
+  logs = action === "REPLACE" ? [...pendingImportedLogs] : [...pendingImportedLogs, ...logs];
+  safeSetItem("wallet_tx_logs", JSON.stringify(logs));
+  document.getElementById("csvPasteTextarea").value = "";
+  renderMainBalancesUI();
+  renderLogs(); renderWalletSummaryModal(); closeCSVImportModal();
+  showToast(`✅ မှတ်တမ်း ${count} ကြောင်း ထည့်ပြီးပါပြီ။`);
+}
+
+function openSettings() {
+  const allWallets = getAllWallets();
+  document.getElementById("settingsList").innerHTML = allWallets.map((w, i) => {
+    const r = customRates[w] || { out: 0, in: 0 };
+    return `
+      <div class="setting-row">
+        <div>${renderWalletBrand(w, 20)}</div>
+        <div><input type="number" step="0.1" id="pct_out_${i}" value="${r.out}" class="num" style="padding:7px;font-size:14px;"></div>
+        <div><input type="number" step="0.1" id="pct_in_${i}" value="${r.in}" class="num" style="padding:7px;font-size:14px;"></div>
+      </div>
+    `;
+  }).join("");
+  document.getElementById("settingsModal").style.display = "flex";
+}
+function closeSettings() { document.getElementById("settingsModal").style.display = "none"; }
+function saveSettings() {
+  const allWallets = getAllWallets();
+  allWallets.forEach((w, i) => {
+    const outEl = document.getElementById(`pct_out_${i}`), inEl = document.getElementById(`pct_in_${i}`);
+    customRates[w] = { out: outEl ? (parseFloat(outEl.value) || 0) : 0, in: inEl ? (parseFloat(inEl.value) || 0) : 0 };
+  });
+  safeSetItem("wallet_custom_rates", JSON.stringify(customRates));
+  updateCustomPctDisplay(); calculate(); closeSettings();
+  showToast("✅ နှုန်းထားများ သိမ်းဆည်းပြီးပါပြီ။");
+}
+
+window.addEventListener("resize", syncTopTabOffset);
+checkLicense(); initUI();
+document.addEventListener("DOMContentLoaded", function() { checkLicense(); initUI(); });
+</script>
+</body>
+</html>
